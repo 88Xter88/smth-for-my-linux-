@@ -36,7 +36,7 @@ done
 #вот эти 2 строчки засунь в конфиг нири
 
 #// Автозапуск обоев (При их смене надо поменять путь)
-#spawn-at-startup "mpvpaper" "-f" "-o" "loop ao=pipewire no-audio=no volume=100 input-ipc-server=/tmp/mpvsocket" "*" "/home/xter/HDD/Wallpa>
+spawn-at-startup "mpvpaper" "-f" "-o" "loop ao=pipewire no-audio=no volume=100 input-ipc-server=/tmp/mpvsocket" "*" "/home/xter/HDD/Wallpa>
 
 #// Автозапуск скрипта для остановки обоев при максимальном окне/фулскрине
-#spawn-at-startup "sh" "-c" "/config/niri/mpvpaper-autopause.sh"
+spawn-at-startup "/home/xter/.config/niri/mpvpaper-autopause.sh"
