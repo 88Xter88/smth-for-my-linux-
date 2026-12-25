@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+SOCKET="/tmp/mpvsocket"
+LAST_STATE=""
+
+# Функция проверки и переключения паузы
+check_pause() {
+    # Находим ID активного рабочего стола
+    ACTIVE_WS=$(niri msg --json workspaces | jq -r '.[] | select(.is_active) | .id')
+
+    # Проверяем, есть ли на активном рабочем столе окно в фуллскрине или шириной >= 2500
+    IS_MAX=$(niri msg --json windows | jq -r --argjson ws "$ACTIVE_WS" '
+        any(.[]; .workspace_id == $ws and (.is_fullscreen or (.layout.tile_size[0] >= 2500)))
+    ')
+
+    # Отправляем команду только если состояние реально изменилось
+    if [[ "$IS_MAX" != "$LAST_STATE" ]]; then
+        if [[ "$IS_MAX" == "true" ]]; then
+            echo '{"command": ["set_property", "pause", true]}' | socat - "$SOCKET" 2>/dev/null
+        else
+            echo '{"command": ["set_property", "pause", false]}' | socat - "$SOCKET" 2>/dev/null
+        fi
+        LAST_STATE="$IS_MAX"
+    fi
+}
+
+# Проверяем сразу при запуске скрипта
+check_pause
+
+# Слушаем ВСЕ события Niri без пропуска
+niri msg --json event-stream | while read -r _; do
+    check_pause
+done
+
+
+#вот эти 2 строчки засунь в конфиг нири
+
+#// Автозапуск обоев (При их смене надо поменять путь)
+#spawn-at-startup "mpvpaper" "-f" "-o" "loop ao=pipewire no-audio=no volume=100 input-ipc-server=/tmp/mpvsocket" "*" "/home/xter/HDD/Wallpa>
+
+#// Автозапуск скрипта для остановки обоев при максимальном окне/фулскрине
+#spawn-at-startup "sh" "-c" "/config/niri/mpvpaper-autopause.sh"
